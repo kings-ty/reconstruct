@@ -235,8 +235,8 @@ class ColmapPipeline:
 
 if __name__ == '__main__':
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    image_folder = os.path.join(base_dir, "lemsip")
-    project_folder = os.path.join(base_dir, "colmap_workspace")
+    image_folder = os.path.join(base_dir, "resized_images")
+    project_folder = os.path.join(base_dir, "colmap_workspace_resized_images")
 
     # Before starting the pipeline, delete previous project directory to start fresh
     if os.path.exists(project_folder):

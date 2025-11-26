@@ -1,52 +1,101 @@
-# COLMAP workspaces and outputs
-*_colmap_workspace/
-*.zip
-
-# Image directories
-*_images_jpg/
-cereal_frames_jpg/
-imagesss/
-object_frames/
-fra/
-lemsip/
-Kelog/
-
-# Log files
-*.log
-nohup.out
-colmap_log.txt
-
-# Python cache
+# Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
+*.py[cod]
+*$py.class
 *.so
 
-# Virtual environments
-venv/
-env/
-.venv/
-.env/
+# External libraries/repos (not part of this project)
+SIFT/
+SfM/
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
 
-# IDE files
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
-# OS files
 .DS_Store
-Thumbs.db
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# PyCharm
+.idea/
+
+# Reconstruction Outputs
+*_reconstruction/
+*_enhanced_reconstruction/
+kelog*/
+output*/
+results*/
+
+# COLMAP Database
+*.db
+database.db
+
+# Large files
+*.ply
+*.bin
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.avi
+
+# BUT keep example images (if you have a specific folder)
+!examples/*.jpg
+!examples/*.png
 
 # Temporary files
 *.tmp
-*.temp
+*.log
+*.csv
 
-# Scripts that might contain sensitive data
-monitor_*.sh
+# Generated visualizations
+visualizations/
+match_visualizations/
+debug_masks/
 
-# Guide images
-guide.png
+# Exports
+exports/
+sparse/
+dense/
+resized_images/
+
+# Reports
+comparison_report.txt
+
+# NumPy files
+*.npy
+*.npz
+
+# Model files (optional, comment out if you want to track)
+*.pth
+*.pt
+*.h5
+*.hdf5
+
+# Artifacts directory (from IDE)
+.gemini/
