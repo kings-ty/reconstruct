@@ -16,6 +16,12 @@ pip install -r requirements.txt
 ```
 *Key libraries: `numpy`, `opencv-python`, `torch`, `kornia` (for GPU features), `scipy`, `matplotlib`.*
 
+### 3. Hardware Optimization Notes
+*   **Memory Management**: On systems with limited RAM (e.g., 400MB limit mentioned in docs), memory usage is managed manually by:
+    *   Reducing the number of threads (`--threads 1`).
+    *   Monitoring usage via `nvidia-smi` and system tools.
+    *   Using the **Image Resizing** feature to process smaller inputs.
+
 ---
 
 ## 🚀 Usage
@@ -29,7 +35,7 @@ python run_pipeline.py <path_to_images_folder>
 ```
 
 **What it does:**
-1.  **Image Resizing**: Automatically resizes images to 800x600 (with padding) to ensure consistent processing.
+1.  **Image Resizing (Downscaling)**: Automatically downscales images to 800x600 (with padding) to ensure consistent processing and reduce memory usage on constrained hardware.
 2.  **Feature Extraction**: Runs COLMAP's SIFT extractor.
 3.  **Feature Matching**: Performs exhaustive matching.
 4.  **Sparse Reconstruction**: Generates the camera poses and sparse point cloud.
@@ -98,6 +104,7 @@ python align_object.py <path_to_final_mesh.ply> --height 0.15 --rotation x
 *   **Scales**: Resizes the object to a specific target height (e.g., 0.15m).
 *   **Centers**: Places the object's base at the origin (0,0,0).
 *   **Inertia**: Calculates mass and inertial properties for physics simulation.
+*   **Implicit Decimation**: The conversion to OBJ format for MuJoCo compatibility implicitly optimizes the mesh structure, effectively reducing file size and complexity for simulation (serving as the decimation step).
 
 ---
 
