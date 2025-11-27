@@ -153,16 +153,25 @@ class ColmapPipelineVer3:
                     original_size = img.size
                     target_width, target_height = self.config['target_image_size']
                     
-                    # Maintain aspect ratio
+                    # Resize and pad logic to ensure exact target dimensions
+                    # 1. Resize maintaining aspect ratio
                     ratio = min(target_width/original_size[0], target_height/original_size[1])
                     new_size = (int(original_size[0] * ratio), int(original_size[1] * ratio))
-                    
                     resized_img = img.resize(new_size, Image.Resampling.LANCZOS)
-                    resized_img.save(resized_path, quality=95)
                     
-                    # Update config with actual resized dimensions (using first image as reference)
+                    # 2. Create black background of target size
+                    final_img = Image.new('RGB', (target_width, target_height), (0, 0, 0))
+                    
+                    # 3. Paste resized image in center
+                    paste_x = (target_width - new_size[0]) // 2
+                    paste_y = (target_height - new_size[1]) // 2
+                    final_img.paste(resized_img, (paste_x, paste_y))
+                    
+                    final_img.save(resized_path, quality=95)
+                    
+                    # Update config (should be fixed target size now)
                     if i == 0:
-                        self.config['target_image_size'] = new_size
+                        self.config['target_image_size'] = (target_width, target_height)
                     
             except Exception as e:
                 print(f"    Warning: Failed to resize {image_file}: {e}")
@@ -823,7 +832,7 @@ class ColmapPipelineVer3:
                 print("⚠️ Rembg not installed. Skipping background removal.")
                 use_rembg = False
 
-            # Import Simple GPU feature detector (Kornia 불필요)
+            # Import Simple GPU feature detector (Kornia not required)
             from ..utils.simple_gpu_features import SimpleGPUFeatureDetector
             
             # Initialize GPU feature detector

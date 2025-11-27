@@ -1,21 +1,9 @@
-# Enhanced SfM Pipeline - Python Dependencies
-
-# Core Dependencies
-numpy>=1.24.0,<2.0.0  # Python 3.10 compatible
-scipy>=1.9.0
-opencv-python>=4.6.0  # Note: CUDA-enabled OpenCV must be built from source
-Pillow>=9.0.0
-
-# Deep Learning (for GPU acceleration)
-torch>=1.12.0
-torchvision>=0.13.0
-
-# Background Removal
-rembg>=2.0.0
-
-# Visualization
+numpy>=1.21.0
+opencv-python>=4.5.0
 matplotlib>=3.4.0
-
-# Note: COLMAP is a system-level dependency and must be installed separately:
-# Ubuntu/Debian: sudo apt install colmap
-# Or build from source: https://colmap.github.io/install.html
+Pillow>=8.0.0
+scipy>=1.7.0
+torch>=1.10.0
+kornia>=0.6.0
+rembg>=2.0.0
+tqdm

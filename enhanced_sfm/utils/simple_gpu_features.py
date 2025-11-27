@@ -1,6 +1,6 @@
 """
 Simple GPU Feature Detection using PyTorch & Kornia
-Kornia를 사용하여 완전한 GPU 가속 Feature Detection 구현
+Implements full GPU-accelerated Feature Detection using Kornia
 """
 
 import torch
@@ -9,7 +9,7 @@ import numpy as np
 from typing import Dict, List, Tuple
 import time
 
-# Kornia import 시도
+# Try importing Kornia
 try:
     import kornia as K
     import kornia.feature as KF
@@ -20,9 +20,9 @@ except ImportError:
 
 class SimpleGPUFeatureDetector:
     """
-    PyTorch & Kornia 기반 GPU Feature Detection
-    Kornia가 있으면 GPU에서 SIFT 추출 및 매칭 수행 (매우 빠름)
-    없으면 OpenCV SIFT (CPU) + PyTorch Matching (GPU) 사용
+    PyTorch & Kornia based GPU Feature Detection
+    Uses Kornia for GPU SIFT extraction and matching if available (very fast)
+    Otherwise uses OpenCV SIFT (CPU) + PyTorch Matching (GPU)
     """
     
     def __init__(self, max_features: int = 16384, device: str = 'cuda', 
@@ -33,7 +33,7 @@ class SimpleGPUFeatureDetector:
         
         if self.use_kornia:
             print(f"🚀 Initializing Kornia SIFT (GPU Accelerated)")
-            # Kornia SIFT 초기화
+            # Initialize Kornia SIFT
             # 8000 features is a good balance for GPU memory
             self.kornia_sift = KF.SIFTFeature(
                 num_features=max_features,
@@ -42,7 +42,7 @@ class SimpleGPUFeatureDetector:
             )
         else:
             print(f"⚠️ Using Hybrid Mode: OpenCV SIFT (CPU) + PyTorch Matching (GPU)")
-            # OpenCV SIFT (CPU에서 detection, GPU에서 matching)
+            # OpenCV SIFT (Detection on CPU, Matching on GPU)
             self.sift = cv2.SIFT_create(
                 nfeatures=max_features,
                 contrastThreshold=contrast_threshold,
@@ -53,7 +53,7 @@ class SimpleGPUFeatureDetector:
         print(f"   Max features: {max_features}")
     
     def _setup_device(self, device: str) -> torch.device:
-        """디바이스 설정"""
+        """Setup device"""
         if device == 'auto':
             if torch.cuda.is_available():
                 device = 'cuda'
@@ -65,18 +65,18 @@ class SimpleGPUFeatureDetector:
         return torch.device(device)
     
     def extract_features(self, image_path: str, mask: np.ndarray = None) -> Dict:
-        """상황에 따라 Kornia 또는 OpenCV 방식 선택"""
+        """Select Kornia or OpenCV method based on availability"""
         if self.use_kornia:
             return self.extract_features_kornia(image_path, mask)
         else:
             return self.extract_features_simple(image_path, mask)
 
     def extract_features_kornia(self, image_path: str, mask: np.ndarray = None) -> Dict:
-        """Kornia를 이용한 완전한 GPU Feature Extraction"""
+        """Full GPU Feature Extraction using Kornia"""
         start_time = time.time()
         
-        # 1. 이미지 로드 및 전처리 (Kornia 방식)
-        # Kornia는 Tensor 입력을 받습니다 (B, C, H, W)
+        # 1. Load image and preprocess (Kornia style)
+        # Kornia expects Tensor input (B, C, H, W)
         img_bgr = cv2.imread(str(image_path))
         if img_bgr is None:
             raise ValueError(f"Cannot load image: {image_path}")
@@ -85,7 +85,7 @@ class SimpleGPUFeatureDetector:
         img_tensor = K.image_to_tensor(img_bgr, False).float() / 255.0
         img_tensor = K.color.bgr_to_grayscale(img_tensor).to(self.device)
         
-        # 2. GPU에서 SIFT 추출
+        # 2. Extract SIFT on GPU
         with torch.no_grad():
             # Kornia SIFTFeature returns: (B, N, 128) descriptors, (B, N, 2) keypoints (xy)
             lafs, responses, descriptors = self.kornia_sift(img_tensor)
@@ -93,15 +93,15 @@ class SimpleGPUFeatureDetector:
             # LAFs (Local Affine Frames) to Keypoints (x, y)
             centers = KF.get_laf_center(lafs)
             
-        # 3. 결과 정리 (CPU로 가져오지 않고 GPU에 유지하거나 필요시 변환)
+        # 3. Organize results (Keep on GPU or convert if needed)
         keypoints_xy = centers[0].cpu().numpy() # (N, 2)
         descriptors_np = descriptors[0].cpu().numpy() # (N, 128)
         descriptors_gpu = descriptors[0]
         
-        # Masking 적용
+        # Apply Masking
         if mask is not None:
-            # mask는 (H, W) numpy array, 0이 아닌 곳이 유효
-            # keypoints_xy는 (x, y) 좌표
+            # mask is (H, W) numpy array, non-zero is valid
+            # keypoints_xy are (x, y) coordinates
             valid_indices = []
             h, w = mask.shape
             for i, (x, y) in enumerate(keypoints_xy):
@@ -115,7 +115,7 @@ class SimpleGPUFeatureDetector:
                 descriptors_np = descriptors_np[valid_indices]
                 descriptors_gpu = descriptors_gpu[valid_indices] # Tensor slicing
         
-        # OpenCV KeyPoint 객체 리스트 생성 (호환성 유지)
+        # Create OpenCV KeyPoint object list (for compatibility)
         cv_keypoints = []
         for xy in keypoints_xy:
             cv_keypoints.append(cv2.KeyPoint(x=float(xy[0]), y=float(xy[1]), size=1.0))
@@ -131,7 +131,7 @@ class SimpleGPUFeatureDetector:
         }
 
     def extract_features_simple(self, image_path: str, mask: np.ndarray = None) -> Dict:
-        """기존 방식: CPU SIFT + GPU processing"""
+        """Legacy method: CPU SIFT + GPU processing"""
         start_time = time.time()
         
         image = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
@@ -147,7 +147,7 @@ class SimpleGPUFeatureDetector:
                 'extraction_time': time.time() - start_time
             }
         
-        # GPU로 이동 (매칭용)
+        # Move to GPU (for matching)
         descriptors_gpu = None
         if self.device.type == 'cuda':
             descriptors_tensor = torch.from_numpy(descriptors).float().to(self.device)
@@ -166,7 +166,7 @@ class SimpleGPUFeatureDetector:
         }
     
     def match_features_gpu(self, desc1_data, desc2_data, kp1: List = None, kp2: List = None) -> List:
-        """GPU에서 feature matching"""
+        """Feature matching on GPU"""
         self.keypoints1 = kp1
         self.keypoints2 = kp2
         
@@ -196,7 +196,7 @@ class SimpleGPUFeatureDetector:
             return self._match_features_cpu(d1, d2)
     
     def _match_features_cuda_tensor(self, desc1_tensor: torch.Tensor, desc2_tensor: torch.Tensor) -> List:
-        """Tensor 입력을 받는 GPU Matching"""
+        """GPU Matching accepting Tensor inputs"""
         start_time = time.time()
         try:
             # Ensure normalized
@@ -218,7 +218,7 @@ class SimpleGPUFeatureDetector:
             good_indices = torch.where(good_matches_mask)[0]
             matches = []
             
-            # CPU로 결과 가져오기 (매칭 리스트 생성을 위해)
+            # Bring results to CPU (for match list creation)
             good_indices_cpu = good_indices.cpu().numpy()
             sorted_indices_cpu = sorted_indices.cpu().numpy()
             sorted_distances_cpu = sorted_distances.cpu().numpy()
@@ -297,7 +297,7 @@ class SimpleGPUFeatureDetector:
 
 def enhance_sfm_with_simple_gpu_features(image_paths: List[str], max_features: int = 16384):
     """
-    Kornia GPU Feature Detection 실행 함수
+    Execute Kornia GPU Feature Detection
     """
     print(f"\n🚀 Kornia/GPU Feature Detection Starting...")
     print(f"📷 Processing {len(image_paths)} images")
@@ -313,7 +313,7 @@ def enhance_sfm_with_simple_gpu_features(image_paths: List[str], max_features: i
         print(f"Processing {i+1}/{len(image_paths)}: {image_name}")
         
         try:
-            # extract_features가 이제 Kornia/OpenCV를 자동 선택함
+            # extract_features now automatically selects Kornia/OpenCV
             features = detector.extract_features(image_path)
             all_features[image_name] = features
             total_features += len(features['keypoints'])
