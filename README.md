@@ -84,6 +84,23 @@ python run_pipeline_ver3.py <image_folder> --hybrid --clean
 
 ---
 
+### 3. Mesh Alignment & Processing (`align_object.py`)
+After generating the mesh, use this tool to align, scale, and prepare it for simulation (e.g., MuJoCo).
+
+**Command:**
+```bash
+python align_object.py <path_to_final_mesh.ply> --height 0.15 --rotation x
+```
+
+**Features:**
+*   **Isolates Object**: Automatically removes noise and keeps the largest object cluster.
+*   **Aligns**: Orients the object's principal axes with the world coordinates.
+*   **Scales**: Resizes the object to a specific target height (e.g., 0.15m).
+*   **Centers**: Places the object's base at the origin (0,0,0).
+*   **Inertia**: Calculates mass and inertial properties for physics simulation.
+
+---
+
 ## 📂 Project Structure
 
 *   `run_pipeline.py`: Standard automation script.
